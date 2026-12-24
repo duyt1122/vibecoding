@@ -30,10 +30,26 @@ public class UserService {
     }
 
     public Optional<User> update(Long id, User user) {
-        return userRepository.update(id, user);
+        return userRepository.findById(id).map(existingUser -> {
+            existingUser.setName(user.getName());
+            existingUser.setEmail(user.getEmail());
+            existingUser.setPassword(user.getPassword());
+            existingUser.setAge(user.getAge());
+            existingUser.setAddress(user.getAddress());
+            existingUser.setGender(user.getGender());
+            existingUser.setAvatar(user.getAvatar());
+            existingUser.setCreatedAt(user.getCreatedAt());
+            existingUser.setUpdatedAt(user.getUpdatedAt());
+            return userRepository.save(existingUser);
+        });
     }
 
     public boolean deleteById(Long id) {
-        return userRepository.deleteById(id);
+        if (!userRepository.existsById(id)) {
+            return false;
+        }
+
+        userRepository.deleteById(id);
+        return true;
     }
 }
