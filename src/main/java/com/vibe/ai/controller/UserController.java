@@ -5,8 +5,6 @@ import java.util.List;
 import com.vibe.ai.model.User;
 import com.vibe.ai.service.UserService;
 import com.vibe.ai.util.ApiResponse;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -34,43 +32,30 @@ public class UserController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<User>> getUserById(@PathVariable Long id) {
-        return userService.findById(id)
-                .map(user -> ResponseEntity.ok(ApiResponse.success("Lấy thông tin người dùng thành công.", user)))
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(ApiResponse.notFound("Không tìm thấy người dùng với ID " + id + ".")));
+        return ResponseEntity.ok(ApiResponse.success(
+                "Lấy thông tin người dùng thành công.", userService.findById(id)));
     }
 
     @PostMapping
     public ResponseEntity<ApiResponse<User>> createUser(@RequestBody User user) {
-        try {
-            User createdUser = userService.save(user);
-            var location = ServletUriComponentsBuilder.fromCurrentRequest()
-                    .path("/{id}")
-                    .buildAndExpand(createdUser.getId())
-                    .toUri();
-            return ResponseEntity.created(location)
-                    .body(ApiResponse.created("Tạo người dùng thành công.", createdUser));
-        } catch (DataIntegrityViolationException exception) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(ApiResponse.conflict("Email đã được sử dụng."));
-        }
+        User createdUser = userService.save(user);
+        var location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(createdUser.getId())
+                .toUri();
+        return ResponseEntity.created(location)
+                .body(ApiResponse.created("Tạo người dùng thành công.", createdUser));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<User>> updateUser(@PathVariable Long id, @RequestBody User user) {
-        return userService.update(id, user)
-                .map(updatedUser -> ResponseEntity.ok(
-                        ApiResponse.success("Cập nhật người dùng thành công.", updatedUser)))
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
-                        .body(ApiResponse.notFound("Không tìm thấy người dùng với ID " + id + ".")));
+        return ResponseEntity.ok(ApiResponse.success(
+                "Cập nhật người dùng thành công.", userService.update(id, user)));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable Long id) {
-        if (!userService.deleteById(id)) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.notFound("Không tìm thấy người dùng với ID " + id + "."));
-        }
+        userService.deleteById(id);
         return ResponseEntity.noContent().build();
     }
 }
