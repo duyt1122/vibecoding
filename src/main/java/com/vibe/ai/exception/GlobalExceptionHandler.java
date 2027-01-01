@@ -1,12 +1,19 @@
 package com.vibe.ai.exception;
 
+import java.util.List;
+
 import com.vibe.ai.util.ApiResponse;
+
+import java.util.stream.Collectors;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -71,4 +78,24 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.error("Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau."));
     }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+public ResponseEntity<ApiResponse<Object>> handleValidationException(
+        MethodArgumentNotValidException ex) {
+
+      List<String> errors = ex.getBindingResult()
+            .getFieldErrors()
+            .stream()
+            .map(this::formatFieldError)
+            .collect(Collectors.toList());
+
+       return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+            ApiResponse.badRequest("Dữ liệu không hợp lệ", errors)
+    );
+}
+
+private String formatFieldError(FieldError fieldError) {
+    return fieldError.getField() + ": " + fieldError.getDefaultMessage();
+}
+
 }

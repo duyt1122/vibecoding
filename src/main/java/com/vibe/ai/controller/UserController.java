@@ -5,6 +5,9 @@ import java.util.List;
 import com.vibe.ai.model.User;
 import com.vibe.ai.service.UserService;
 import com.vibe.ai.util.ApiResponse;
+
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -37,7 +40,7 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<User>> createUser(@RequestBody User user) {
+    public ResponseEntity<ApiResponse<User>> createUser(@Valid@RequestBody User user) {
         User createdUser = userService.save(user);
         var location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
